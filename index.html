@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>First Capital Homes — Ops Platform (Concept Demo)</title>
+<meta name="claude:search" content="Concept demo of a real-estate operations platform: a login screen, then a white-content app with a dark green sidebar across Dashboard, Intake Queue, Properties, Vendors & Payables, Leads & Acquisitions, Integrations, Reports and Settings. The Queue shows an AI-processed intake list with search, filters, a status legend, sorting, bulk approve, pagination and a per-item activity timeline. A Finance/Acquisitions view toggle changes which items and stats are shown. The Dashboard includes an estimated hours-saved stat and an example approval-notification preview. A dedicated Integrations page shows connection status, last sync time and daily volume. Clean, icon-free SaaS dashboard design in Aptos with rounded cards and pill controls.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --panel:#ffffff; --panel-2:#f4f6f5; --ink:#1b201d; --sub:#667066; --line:#e4e7e4;
+    --accent:#1f6b50; --accent-dark:#164f3b; --accent-soft:#e7f3ed; --accent-2:#b4852f;
+    --good:#1f7a4e; --good-bg:#e5f4ea;
+    --warn:#946308; --warn-bg:#faedd2;
+    --info:#275c9c; --info-bg:#e7eef9;
+    --note:#6a4a95; --note-bg:#eee6f6;
+    --bad:#b5392a; --bad-bg:#fae6e2;
+    --font-body:'Aptos','Aptos Display','Source Sans 3','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    --r-card:12px; --r-input:8px; --r-pill:999px;
+    color-scheme:light;
+  }
+  /* Dark mode intentionally not auto-applied: most panels/cards in this app use a
+     hard-coded white background, so following the browser's prefers-color-scheme
+     here left text light-colored on those white backgrounds (white-on-white) for
+     anyone whose OS/browser is set to dark mode. The app now always renders in
+     the light theme below, regardless of that OS setting. */
+  :root[data-theme="dark"]{
+    --bg:#141815; --panel:#1a1f1b; --panel-2:#222822; --ink:#eef0ed; --sub:#99a197; --line:#2b332c;
+    --accent:#5fb092; --accent-dark:#3f8068; --accent-soft:#1d2b24; --accent-2:#d6ad64;
+    --good:#67b78b; --good-bg:#1c2c22; --warn:#dcae4c; --warn-bg:#352911;
+    --info:#86aadb; --info-bg:#1d2635; --note:#bda2db; --note-bg:#282032; --bad:#dd8373; --bad-bg:#342019;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);-webkit-font-smoothing:antialiased;}
+  button,input,select{font-family:inherit;color:inherit;}
+  h1,h2,h3{font-family:var(--font-body);text-wrap:balance;margin:0;}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN VIEW ===================== -->
+<style>
+  #view-login{min-height:100vh;display:flex;}
+  .login-brand{flex:1.05;background:var(--accent-dark);color:#f3f6f4;padding:64px;display:flex;flex-direction:column;justify-content:center;position:relative;}
+  .login-brand::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent-2);}
+  .login-brand .k{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;opacity:.68;font-weight:600;}
+  .login-brand h1{font-size:clamp(30px,3.6vw,42px);margin:14px 0 16px;font-weight:700;line-height:1.1;}
+  .login-brand p{font-size:15px;opacity:.82;line-height:1.65;max-width:400px;}
+  .login-brand ul{margin:34px 0 0;padding:0;list-style:none;max-width:400px;}
+  .login-brand li{padding:14px 0;border-top:1px solid rgba(243,246,244,.16);font-size:13.5px;opacity:.92;}
+  .login-brand li:last-child{border-bottom:1px solid rgba(243,246,244,.16);}
+  .login-form-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;background:#ffffff;}
+  .login-form{width:100%;max-width:320px;}
+  .login-form h2{font-size:21px;margin:0 0 6px;font-weight:700;}
+  .login-form .lede{font-size:13px;color:var(--sub);margin-bottom:26px;}
+  .field{margin-bottom:15px;}
+  .field label{display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:var(--sub);}
+  .field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-input);font-size:14px;background:#fff;color:var(--ink);outline:none;}
+  .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .row-between{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin:4px 0 20px;color:var(--sub);}
+  .row-between a{color:var(--accent);text-decoration:none;}
+  .btn-primary{width:100%;background:var(--accent);color:#fff;border:none;padding:11px;border-radius:var(--r-input);font-size:14px;font-weight:600;cursor:pointer;}
+  .btn-primary:hover{background:var(--accent-dark);}
+  .demo-hint{margin-top:18px;font-size:11.5px;color:var(--warn);background:var(--warn-bg);padding:9px 11px;border-radius:var(--r-input);border:1px solid var(--line);}
+  @media (max-width:760px){.login-brand{display:none;}}
+</style>
+<div id="view-login">
+  <div class="login-brand">
+    <div class="k">First Capital Homes</div>
+    <h1>AI Ops Platform</h1>
+    <p>One place for everything moving through Yardi Breeze, Amazon, Home Depot, American Express, Gmail, Follow Up Boss and GoHighLevel — matched to a property and routed on its own.</p>
+    <ul>
+      <li>Unified intake across seven connected systems</li>
+      <li>Every item matched to the right property, with its reasoning shown</li>
+      <li>Only the exceptions reach your desk</li>
+    </ul>
+  </div>
+  <div class="login-form-wrap">
+    <form class="login-form" id="login-form">
+      <h2>Sign in</h2>
+      <div class="lede">Concept demo — enter anything to continue</div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="you@firstcapitalhomes.com"></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" placeholder="••••••••"></div>
+      <div class="row-between"><label><input type="checkbox" style="margin-right:6px;">Remember me</label><a href="#" onclick="return false;">Forgot password</a></div>
+      <button type="submit" class="btn-primary">Sign in</button>
+      <div class="demo-hint">Illustrative prototype — no real account or system is behind this screen.</div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== APP SHELL ===================== -->
+<style>
+  #view-app{display:none;min-height:100vh;}
+  .shell{display:flex;min-height:100vh;}
+  .sidebar{width:240px;background:var(--accent-dark);border-right:1px solid var(--accent-dark);flex:none;display:flex;flex-direction:column;padding:20px 12px;}
+  .sb-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 20px;border-bottom:1px solid rgba(243,246,244,.14);margin-bottom:12px;}
+  .sb-brand .mark{width:32px;height:32px;border-radius:9px;background:var(--accent-2);color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;flex:none;}
+  .sb-brand .t1{font-size:13px;font-weight:700;line-height:1.2;color:#f3f6f4;}
+  .sb-brand .t2{font-size:10.5px;color:rgba(243,246,244,.65);letter-spacing:.2px;}
+  .nav-group-label{font-size:10.5px;font-weight:700;color:rgba(243,246,244,.5);text-transform:uppercase;letter-spacing:.5px;padding:14px 12px 6px;}
+  .nav-item{display:block;padding:9px 12px;border-radius:var(--r-input);font-size:13.5px;cursor:pointer;color:rgba(243,246,244,.75);margin-bottom:2px;font-weight:500;}
+  .nav-item:hover{background:rgba(243,246,244,.08);color:#fff;}
+  .nav-item.active{background:rgba(243,246,244,.14);color:#fff;font-weight:700;}
+  .sb-bottom{margin-top:auto;}
+  .sb-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r-input);background:rgba(243,246,244,.08);}
+  .sb-user .av{width:28px;height:28px;border-radius:50%;background:var(--accent-2);color:var(--accent-dark);font-weight:700;font-size:11.5px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .sb-user .info{min-width:0;flex:1;}
+  .sb-user .n{font-size:12.5px;font-weight:600;color:#fff;}
+  .sb-user .r{font-size:10.5px;color:rgba(243,246,244,.6);}
+  .sb-user button{background:none;border:none;color:var(--accent-2);cursor:pointer;font-size:11px;padding:0;font-weight:600;}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;background:#ffffff;}
+  .topbar{background:#ffffff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .page-title{font-size:19px;font-weight:700;flex:none;}
+  .search-box input{width:260px;max-width:100%;padding:9px 13px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:13.5px;background:var(--panel-2);color:var(--ink);}
+  .search-box input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft);}
+  .topbar .spacer{flex:1;}
+  .role-toggle{display:flex;border:1px solid var(--line);border-radius:var(--r-pill);overflow:hidden;flex:none;}
+  .role-btn{border:none;background:#fff;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--sub);}
+  .role-btn.active{background:var(--accent-soft);color:var(--accent-dark);}
+  .text-btn{border:1px solid var(--line);background:#fff;border-radius:var(--r-pill);padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);}
+  .text-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+  .content{padding:26px 28px 70px;overflow:auto;}
+  .notice{background:var(--warn-bg);border-bottom:1px solid var(--line);color:var(--warn);font-size:12px;text-align:center;padding:7px 16px;}
+</style>
+
+<div id="view-app">
+<div class="notice">Illustrative sample data — not connected to any real First Capital Homes system.</div>
+<div class="shell">
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="mark">FCH</div>
+      <div><div class="t1">First Capital Homes</div><div class="t2">AI Ops Platform</div></div>
+    </div>
+    <div class="nav-group-label">Overview</div>
+    <div class="nav-item active" data-page="dashboard" onclick="goPage('dashboard')">Dashboard</div>
+    <div class="nav-item" data-page="queue" onclick="goPage('queue')">Intake Queue</div>
+    <div class="nav-group-label">Records</div>
+    <div class="nav-item" data-page="properties" onclick="goPage('properties')">Properties</div>
+    <div class="nav-item" data-page="vendors" onclick="goPage('vendors')">Vendors &amp; Payables</div>
+    <div class="nav-item" data-page="leads" onclick="goPage('leads')">Leads &amp; Acquisitions</div>
+    <div class="nav-group-label">System</div>
+    <div class="nav-item" data-page="integrations" onclick="goPage('integrations')">Integrations</div>
+    <div class="nav-item" data-page="reports" onclick="goPage('reports')">Reports</div>
+    <div class="nav-item" data-page="settings" onclick="goPage('settings')">Settings</div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="av">NJ</div>
+        <div class="info"><div class="n">Natali Jacob</div><div class="r">Financial Director</div></div>
+        <button onclick="signOut()">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="search-box"><input id="global-search" placeholder="Search items, vendors, properties" oninput="onSearch()"></div>
+      <div class="role-toggle">
+        <button class="role-btn active" id="role-finance" onclick="setRole('finance')">Finance view</button>
+        <button class="role-btn" id="role-acquisitions" onclick="setRole('acquisitions')">Acquisitions view</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="text-btn" onclick="toggleHelp(true)">Help</button>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== HELP DRAWER ===================== -->
+<style>
+  #help-overlay{position:fixed;inset:0;background:rgba(20,24,21,.35);display:none;z-index:50;}
+  #help-drawer{position:fixed;top:0;right:0;height:100%;width:380px;max-width:88vw;background:#fff;box-shadow:-8px 0 28px rgba(0,0,0,.14);z-index:51;display:none;flex-direction:column;}
+  .help-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+  .help-head h3{margin:0;font-size:17px;}
+  .help-head button{border:1px solid var(--line);background:#fff;border-radius:var(--r-pill);padding:6px 14px;font-size:12px;cursor:pointer;}
+  .help-body{padding:18px 22px;overflow:auto;font-size:13.5px;line-height:1.6;}
+  .help-q{font-weight:700;margin:18px 0 5px;font-size:13.5px;}
+  .help-q:first-child{margin-top:0;}
+  .help-contact{margin-top:22px;background:var(--accent-soft);border-radius:var(--r-card);padding:13px 15px;font-size:12.5px;}
+</style>
+<div id="help-overlay" onclick="toggleHelp(false)"></div>
+<div id="help-drawer">
+  <div class="help-head"><h3>Help &amp; support</h3><button onclick="toggleHelp(false)">Close</button></div>
+  <div class="help-body">
+    <div class="help-q">What is this platform?</div>
+    <div>A single queue that pulls in activity from Yardi Breeze, Amazon, Home Depot, American Express, Gmail, Follow Up Boss and GoHighLevel, so nothing has to be checked system by system.</div>
+    <div class="help-q">How does property matching work?</div>
+    <div>Each item is matched using whatever signal is available — a shipping address, an open work order, an account on file — and shown so you can see the reasoning, not just the result.</div>
+    <div class="help-q">What happens when something needs approval?</div>
+    <div>Items under the auto-approval threshold post on their own. Anything above it, or involving a new vendor, is held in the queue for a quick approve or flag, and a notification goes out.</div>
+    <div class="help-q">What does Finance view vs. Acquisitions view do?</div>
+    <div>It scopes the dashboard and queue to the systems that team actually works in — Yardi Breeze, receipts and card activity for Finance; Follow Up Boss and GoHighLevel for Acquisitions.</div>
+    <div class="help-q">Where do I check if a system is connected?</div>
+    <div>The Integrations page shows each connected system, its status, when it last synced and how much it processed today.</div>
+    <div class="help-contact">Questions about this platform? Reach your DataArt engagement team at any time.</div>
+  </div>
+</div>
+
+<script>
+/* ============== SAMPLE DATA ============== */
+const PROPERTIES = ['214 Beach Channel Dr','88-15 165th St','141-20 Francis Lewis Blvd','92-11 222nd St','158 Brookville Blvd','203-14 115th Ave'];
+const ROLE_SOURCES = {
+  finance: ['Home Depot','American Express','Amazon','Gmail','Yardi Breeze'],
+  acquisitions: ['Follow Up Boss','GoHighLevel']
+};
+const ORIG_STEP_LABEL = {
+  good:'Processed automatically — posted with no review',
+  note:'Reconciled automatically against a matching record',
+  info:'Routed to the right queue for handling',
+  warn:'Held for approval — above threshold or a new vendor',
+  bad:'Flagged — no confident match found'
+};
+
+const INTEGRATIONS = [
+  {name:'Yardi Breeze', category:'Accounting', status:'good', statusLabel:'Connected', lastSync:'2 minutes ago', today:'11 items'},
+  {name:'Amazon', category:'Purchasing', status:'good', statusLabel:'Connected', lastSync:'6 minutes ago', today:'4 items'},
+  {name:'Home Depot', category:'Purchasing', status:'good', statusLabel:'Connected', lastSync:'14 minutes ago', today:'3 items'},
+  {name:'American Express', category:'Card reconciliation', status:'good', statusLabel:'Connected', lastSync:'22 minutes ago', today:'5 items'},
+  {name:'Gmail', category:'Email & invoices', status:'good', statusLabel:'Connected', lastSync:'1 minute ago', today:'7 items'},
+  {name:'Follow Up Boss', category:'CRM & leads', status:'good', statusLabel:'Connected', lastSync:'18 minutes ago', today:'2 items'},
+  {name:'GoHighLevel', category:'CRM & leads', status:'warn', statusLabel:'Needs re-authorization', lastSync:'3 days ago', today:'—'},
+];
+
+const items = [
+  {id:1, mono:'HD', source:'Home Depot', title:'Lumber & hardware', amount:142.37, date:'2026-12-19', status:'warn', statusLabel:'Needs approval',
+    property:PROPERTIES[0], lines:[['2x4 Pressure-Treated Lumber (6)','$58.20'],['Deck Screws, 5 lb box','$34.99'],['Cordless Drill Bit Set','$49.18']],
+    reasoning:'Matched to 214 Beach Channel Dr based on the open maintenance work order (#1182 — deck repair). Above the $100 auto-approval threshold, so it is routed to you.', action:'Approve & post to Yardi Breeze'},
+  {id:2, mono:'AX', source:'American Express', title:'Home Depot charge — reconciliation', amount:142.37, date:'2026-12-19', status:'note', statusLabel:'Reconciled',
+    property:PROPERTIES[0], lines:[['Statement charge','$142.37'],['Matched receipt','Dec 19, Home Depot'],['Variance','$0.00']],
+    reasoning:'Charge amount, merchant and date matched the Home Depot receipt automatically — no manual matching needed.', action:'View in reconciliation log'},
+  {id:3, mono:'AZ', source:'Amazon', title:'Cleaning supplies — turnover restock', amount:64.50, date:'2026-12-18', status:'good', statusLabel:'Auto-approved',
+    property:PROPERTIES[1], lines:[['All-purpose cleaner (4)','$22.80'],['Trash bags, contractor grade','$28.40'],['Paper towels, bulk','$13.30']],
+    reasoning:'Recognized as a recurring turnover-supply order under the $75 threshold. Allocated to 88-15 165th St and posted without review.', action:'Posted automatically'},
+  {id:4, mono:'GM', source:'Gmail', title:'Invoice #4521 — plumbing repair', amount:385.00, date:'2026-12-17', status:'info', statusLabel:'Routed to AP',
+    property:PROPERTIES[2], lines:[['Service call & diagnostics','$120.00'],['Parts (shutoff valve, fittings)','$95.00'],['Labor (1.5 hrs)','$170.00']],
+    reasoning:'Identified as a vendor invoice, parsed, and a draft payable created against 141-20 Francis Lewis Blvd. Held since it is a new vendor.', action:'Review draft payable'},
+  {id:5, mono:'YB', source:'Yardi Breeze', title:'Draft payable — Ace Plumbing Co.', amount:385.00, date:'2026-12-17', status:'warn', statusLabel:'Needs approval',
+    property:PROPERTIES[2], lines:[['GL code','Repairs & Maintenance'],['Due date','Net 15 — Jan 6'],['Vendor on file?','No — new vendor']],
+    reasoning:'New vendor payables are always held for approval regardless of amount, same as any new vendor relationship.', action:'Approve & add vendor'},
+  {id:6, mono:'FB', source:'Follow Up Boss', title:'3-family inquiry — Far Rockaway', amount:null, date:'2026-12-20', status:'good', statusLabel:'Scored & assigned',
+    property:'Prospective — not yet owned', lines:[['Lead score','78 / 100 — strong fit'],['Match basis','3–4 unit, distressed sale, target zip'],['Assigned to','Acquisitions — round robin']],
+    reasoning:'Scored against acquisition criteria and assigned automatically. A comps pull would be queued next (not shown here).', action:'Auto-assigned'},
+  {id:7, mono:'AZ', source:'Amazon', title:'Office supplies', amount:38.20, date:'2026-12-16', status:'good', statusLabel:'Auto-approved', property:PROPERTIES[3], lines:[['Printer paper, labels','$38.20']], reasoning:'Under threshold, recurring category — posted automatically.', action:'Posted automatically'},
+  {id:8, mono:'HD', source:'Home Depot', title:'Paint & supplies — unit turnover', amount:96.40, date:'2026-12-16', status:'good', statusLabel:'Auto-approved', property:PROPERTIES[4], lines:[['Interior paint, 2 gal','$68.00'],['Roller & tray set','$28.40']], reasoning:'Matched to open turnover job at 158 Brookville Blvd, under threshold.', action:'Posted automatically'},
+  {id:9, mono:'AX', source:'American Express', title:'Home Depot charge — reconciliation', amount:96.40, date:'2026-12-16', status:'note', statusLabel:'Reconciled', property:PROPERTIES[4], lines:[['Statement charge','$96.40'],['Variance','$0.00']], reasoning:'Auto-matched to the Home Depot receipt above.', action:'View in reconciliation log'},
+  {id:10, mono:'GM', source:'Gmail', title:'Invoice — landscaping, Dec service', amount:210.00, date:'2026-12-15', status:'info', statusLabel:'Routed to AP', property:PROPERTIES[5], lines:[['Monthly service','$210.00']], reasoning:'Known vendor (Green Edge Landscaping); drafted and matched to the standing monthly PO.', action:'Review draft payable'},
+  {id:11, mono:'YB', source:'Yardi Breeze', title:'Payable — Green Edge Landscaping', amount:210.00, date:'2026-12-15', status:'good', statusLabel:'Auto-approved', property:PROPERTIES[5], lines:[['GL code','Grounds Maintenance'],['Vendor on file?','Yes — recurring']], reasoning:'Existing vendor, amount matches the standing contract — posted without review.', action:'Posted automatically'},
+  {id:12, mono:'GHL', source:'GoHighLevel', title:'New lead — duplex inquiry, Rosedale', amount:null, date:'2026-12-15', status:'warn', statusLabel:'Needs review', property:'Prospective — not yet owned', lines:[['Lead score','54 / 100 — mixed fit'],['Match basis','Price above target range']], reasoning:'Score is borderline — held for a human read rather than auto-assigned.', action:'Review & assign'},
+  {id:13, mono:'HD', source:'Home Depot', title:'Appliance parts', amount:118.75, date:'2026-12-14', status:'warn', statusLabel:'Needs approval', property:PROPERTIES[0], lines:[['Dishwasher inlet valve','$42.75'],['Garbage disposal unit','$76.00']], reasoning:'Above threshold; no open work order found, so the property match rests on a recent tenant request only — flagged for a confidence check.', action:'Approve & post to Yardi Breeze'},
+  {id:14, mono:'AZ', source:'Amazon', title:'Smoke detector batteries, bulk', amount:21.60, date:'2026-12-14', status:'good', statusLabel:'Auto-approved', property:PROPERTIES[1], lines:[['9V batteries (24-pack)','$21.60']], reasoning:'Routine compliance restock — posted automatically.', action:'Posted automatically'},
+  {id:15, mono:'GM', source:'Gmail', title:'Tenant maintenance request — leak', amount:null, date:'2026-12-14', status:'info', statusLabel:'Routed', property:PROPERTIES[2], lines:[['Request type','Plumbing — reported leak'],['Priority','High — water damage risk']], reasoning:'Classified as urgent maintenance and routed to the property manager queue, not AP.', action:'View routing'},
+  {id:16, mono:'AX', source:'American Express', title:'Unrecognized charge — $212.00', amount:212.00, date:'2026-12-13', status:'bad', statusLabel:'Flagged', property:'Unmatched', lines:[['Merchant','Unrecognized merchant'],['Matching receipt found?','No']], reasoning:'No matching receipt or order found after three days — flagged for manual review rather than guessed.', action:'Investigate'},
+  {id:17, mono:'YB', source:'Yardi Breeze', title:'Payable — Con Edison', amount:340.10, date:'2026-12-13', status:'good', statusLabel:'Auto-approved', property:PROPERTIES[3], lines:[['GL code','Utilities'],['Vendor on file?','Yes — recurring']], reasoning:'Recurring utility, amount within the normal monthly range — posted automatically.', action:'Posted automatically'},
+  {id:18, mono:'FB', source:'Follow Up Boss', title:'Follow-up overdue — 2-family, Laurelton', amount:null, date:'2026-12-12', status:'warn', statusLabel:'Needs review', property:'Prospective — not yet owned', lines:[['Last contact','9 days ago'],['Stage','Offer discussion']], reasoning:'Lead has gone quiet past the 7-day follow-up window — surfaced rather than silently closed.', action:'Review & follow up'},
+  {id:19, mono:'HD', source:'Home Depot', title:'Fencing materials', amount:264.30, date:'2026-12-11', status:'warn', statusLabel:'Needs approval', property:PROPERTIES[4], lines:[['Fence panels (4)','$196.00'],['Post hardware','$68.30']], reasoning:'Above threshold and no matching open work order — held for approval.', action:'Approve & post to Yardi Breeze'},
+  {id:20, mono:'AZ', source:'Amazon', title:'HVAC filters, bulk order', amount:54.00, date:'2026-12-10', status:'good', statusLabel:'Auto-approved', property:PROPERTIES[5], lines:[['16x25 filters (12-pack)','$54.00']], reasoning:'Routine seasonal restock — posted automatically.', action:'Posted automatically'},
+  {id:21, mono:'GM', source:'Gmail', title:'Invoice — roof inspection', amount:450.00, date:'2026-12-09', status:'info', statusLabel:'Routed to AP', property:PROPERTIES[0], lines:[['Inspection & report','$450.00']], reasoning:'New vendor invoice parsed and drafted; held for sign-off.', action:'Review draft payable'},
+  {id:22, mono:'YB', source:'Yardi Breeze', title:'Payable — Skyline Roof Inspections', amount:450.00, date:'2026-12-09', status:'warn', statusLabel:'Needs approval', property:PROPERTIES[0], lines:[['GL code','Repairs & Maintenance'],['Vendor on file?','No — new vendor']], reasoning:'New vendor — held for approval regardless of amount.', action:'Approve & add vendor'},
+  {id:23, mono:'GHL', source:'GoHighLevel', title:'New lead — 4-unit, foreclosure listing', amount:null, date:'2026-12-08', status:'good', statusLabel:'Scored & assigned', property:'Prospective — not yet owned', lines:[['Lead score','91 / 100 — strong fit'],['Match basis','Foreclosure, 4-unit, target zip']], reasoning:'High-confidence match to acquisition criteria — assigned immediately.', action:'Auto-assigned'},
+  {id:24, mono:'AX', source:'American Express', title:'Office supply store charge', amount:29.99, date:'2026-12-08', status:'good', statusLabel:'Auto-approved', property:PROPERTIES[3], lines:[['Statement charge','$29.99']], reasoning:'Matched to a routine supply order under threshold.', action:'Posted automatically'},
+];
+items.forEach(it => { it.origStatus = it.status; it.actionLog = []; });
+
+/* ============== STATE ============== */
+let state = { page:'dashboard', role:'finance', search:'', property:'', source:'', status:'', onlyApproval:false, sort:'newest', pageNum:1, selected:new Set(), expanded:null };
+const PAGE_SIZE = 8;
+const STATUS_LABELS = {good:'Approved / auto-processed', warn:'Needs attention', info:'Routed', note:'Reconciled', bad:'Flagged'};
+const STATUS_HELP = {good:'Posted automatically or approved — no action needed.', warn:'Above a threshold, or a new vendor — waiting on you.', info:'Parsed and sent on to the right place for handling.', note:'Matched automatically against another record.', bad:'Something didn\u2019t match — needs a closer look.'};
+
+/* ============== LOGIN ============== */
+document.getElementById('login-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  document.getElementById('view-login').style.display = 'none';
+  document.getElementById('view-app').style.display = 'block';
+  goPage('dashboard');
+});
+function signOut(){
+  document.getElementById('view-app').style.display = 'none';
+  document.getElementById('view-login').style.display = 'flex';
+}
+
+/* ============== HELP DRAWER ============== */
+function toggleHelp(open){
+  document.getElementById('help-overlay').style.display = open ? 'block' : 'none';
+  document.getElementById('help-drawer').style.display = open ? 'flex' : 'none';
+}
+
+/* ============== ROLE ============== */
+function setRole(role){
+  state.role = role; state.pageNum = 1; state.source=''; state.status='';
+  document.getElementById('role-finance').classList.toggle('active', role==='finance');
+  document.getElementById('role-acquisitions').classList.toggle('active', role==='acquisitions');
+  renderContent();
+}
+function roleItems(){ return items.filter(i => ROLE_SOURCES[state.role].includes(i.source)); }
+
+/* ============== NAV ============== */
+const TITLES = {dashboard:'Dashboard', queue:'Intake Queue', properties:'Properties', vendors:'Vendors & Payables', leads:'Leads & Acquisitions', integrations:'Integrations', reports:'Reports', settings:'Settings'};
+function goPage(p){
+  state.page = p;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === p));
+  document.getElementById('page-title').textContent = TITLES[p];
+  renderContent();
+}
+function onSearch(){ state.search = document.getElementById('global-search').value.toLowerCase(); state.pageNum = 1; if(state.page==='queue') renderContent(); }
+
+/* ============== HELPERS ============== */
+function fmt(n){ return n==null ? '—' : '$' + n.toFixed(2); }
+function fmtDate(d){ const dt = new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function fmtTime(it, offsetMin){
+  const dt = new Date(it.date+'T00:00:00');
+  dt.setHours(8 + (it.id % 4), (it.id*13 + offsetMin) % 60, 0, 0);
+  return dt.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+}
+function pillHtml(it){ return `<span class="pill ${it.status}" title="${STATUS_HELP[it.status]}">${it.statusLabel}</span>`; }
+function monoHtml(it){ return `<span class="mono" title="${it.source}">${it.mono}</span>`; }
+
+function buildHistory(it){
+  const propertyLabel = (it.property==='Prospective — not yet owned' || it.property==='Unmatched') ? 'the right record' : it.property;
+  const base = [
+    {label:`Received via ${it.source}`, when: fmtTime(it,0)},
+    {label:`Matched to ${propertyLabel}`, when: fmtTime(it,4)},
+    {label: ORIG_STEP_LABEL[it.origStatus] || ORIG_STEP_LABEL[it.status], when: fmtTime(it,9)}
+  ];
+  return base.concat(it.actionLog || []);
+}
+
+function filteredItems(){
+  let arr = roleItems();
+  if(state.search) arr = arr.filter(it => (it.title+it.source+it.property).toLowerCase().includes(state.search));
+  if(state.property) arr = arr.filter(it => it.property === state.property);
+  if(state.source) arr = arr.filter(it => it.source === state.source);
+  if(state.status) arr = arr.filter(it => it.status === state.status);
+  if(state.onlyApproval) arr = arr.filter(it => it.status === 'warn');
+  arr.sort((a,b) => {
+    if(state.sort === 'newest') return new Date(b.date) - new Date(a.date);
+    if(state.sort === 'oldest') return new Date(a.date) - new Date(b.date);
+    if(state.sort === 'amt-high') return (b.amount||0) - (a.amount||0);
+    if(state.sort === 'amt-low') return (a.amount||0) - (b.amount||0);
+  });
+  return arr;
+}
+function clearFilters(){ state.property=''; state.source=''; state.status=''; state.onlyApproval=false; state.search=''; state.pageNum=1; const gs=document.getElementById('global-search'); if(gs) gs.value=''; renderContent(); }
+
+/* ============== NOTIFICATION PREVIEW ============== */
+function previewNotification(){
+  state.role = 'finance';
+  document.getElementById('role-finance').classList.add('active');
+  document.getElementById('role-acquisitions').classList.remove('active');
+  state.property=''; state.source=''; state.status=''; state.onlyApproval=false; state.search=''; state.pageNum=1; state.expanded=1;
+  goPage('queue');
+}
+
+/* ============== RENDER ROUTER ============== */
+function renderContent(){
+  const c = document.getElementById('content');
+  if(state.page === 'dashboard') c.innerHTML = renderDashboard();
+  else if(state.page === 'queue') c.innerHTML = renderQueue();
+  else if(state.page === 'properties') c.innerHTML = renderProperties();
+  else if(state.page === 'vendors') c.innerHTML = renderSimpleList(['Home Depot','American Express','Yardi Breeze','Gmail'], 'Vendor and payables activity.');
+  else if(state.page === 'leads') c.innerHTML = renderSimpleList(['Follow Up Boss','GoHighLevel'], 'Leads and acquisitions activity.');
+  else if(state.page === 'integrations') c.innerHTML = renderIntegrations();
+  else if(state.page === 'reports') c.innerHTML = renderPlaceholder('Reports', 'Scheduled and ad-hoc reporting — spend by property, approval turnaround, vendor trends — would live here in a later phase.');
+  else if(state.page === 'settings') c.innerHTML = renderSettings();
+}
+
+/* ============== DASHBOARD ============== */
+function renderDashboard(){
+  const scoped = roleItems();
+  const needApproval = scoped.filter(i=>i.status==='warn').length;
+  const autoProcessed = scoped.filter(i=>i.status==='good'||i.status==='note').length;
+  const hoursSaved = (autoProcessed * 12 / 60).toFixed(1);
+  const bySource = {}; scoped.forEach(i => bySource[i.source] = (bySource[i.source]||0)+1);
+  const byProperty = {}; scoped.forEach(i => { if(PROPERTIES.includes(i.property)) byProperty[i.property] = (byProperty[i.property]||0)+1; });
+  const maxS = Math.max(1, ...Object.values(bySource));
+  const maxP = Math.max(1, ...Object.values(byProperty));
+  const relevantIntegrations = INTEGRATIONS.filter(i => ROLE_SOURCES[state.role].includes(i.name));
+  const liveIntegrations = relevantIntegrations.filter(i=>i.status==='good').length;
+
+  return `
+  <style>
+    .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:26px;}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);border-left:4px solid var(--accent);padding:16px 18px;}
+    .stat .n{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;}
+    .stat .l{font-size:12.5px;color:var(--sub);margin-top:7px;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    @media (max-width:860px){.two-col{grid-template-columns:1fr;}}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:22px;margin-bottom:18px;}
+    .panel h3{margin:0 0 16px;font-size:16px;font-weight:700;}
+    .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:11px;font-size:13px;}
+    .bar-row .lbl{width:160px;flex:none;color:var(--sub);}
+    .bar-track{flex:1;background:var(--panel-2);height:8px;border-radius:99px;}
+    .bar-fill{height:100%;background:var(--accent);border-radius:99px;}
+    .bar-n{width:26px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;}
+    .shortcuts{display:flex;gap:10px;flex-wrap:wrap;}
+    .notif-card{border:1px solid var(--line);border-radius:var(--r-card);padding:16px 18px;cursor:pointer;max-width:460px;}
+    .notif-card:hover{border-color:var(--accent);background:var(--accent-soft);}
+    .notif-top{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:8px;}
+    .notif-tag{font-style:italic;}
+    .notif-subject{font-size:14px;font-weight:700;margin-bottom:4px;}
+    .notif-snippet{font-size:13px;color:var(--sub);line-height:1.5;margin-bottom:10px;}
+    .notif-cta{font-size:12.5px;font-weight:700;color:var(--accent);}
+  </style>
+  <div class="summary">
+    <div class="stat"><div class="n">${scoped.length}</div><div class="l">Items this period</div></div>
+    <div class="stat"><div class="n">${autoProcessed}</div><div class="l">Auto-processed, no touch</div></div>
+    <div class="stat"><div class="n">${needApproval}</div><div class="l">Waiting on approval</div></div>
+    <div class="stat"><div class="n">${liveIntegrations}/${relevantIntegrations.length}</div><div class="l">Integrations connected</div></div>
+    <div class="stat"><div class="n">~${hoursSaved} hrs</div><div class="l">Estimated time saved (illustrative)</div></div>
+  </div>
+  <div class="two-col">
+    <div class="panel">
+      <h3>Items by source</h3>
+      ${Object.entries(bySource).map(([k,v]) => `<div class="bar-row"><div class="lbl">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${(v/maxS*100).toFixed(0)}%"></div></div><div class="bar-n">${v}</div></div>`).join('') || '<div style="color:var(--sub);font-size:13px;">No items in this view.</div>'}
+    </div>
+    <div class="panel">
+      <h3>Items by property</h3>
+      ${Object.entries(byProperty).map(([k,v]) => `<div class="bar-row"><div class="lbl">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${(v/maxP*100).toFixed(0)}%"></div></div><div class="bar-n">${v}</div></div>`).join('') || '<div style="color:var(--sub);font-size:13px;">No property-linked items in this view.</div>'}
+    </div>
+  </div>
+  <div class="panel">
+    <h3>What Natali receives</h3>
+    <div class="notif-card" onclick="previewNotification()">
+      <div class="notif-top"><span>FCH Ops Platform <span class="notif-tag">(example notification)</span></span><span>8:03 AM</span></div>
+      <div class="notif-subject">Approval needed — Home Depot, $142.37</div>
+      <div class="notif-snippet">Lumber &amp; hardware for 214 Beach Channel Dr is ready for review — matched to an open work order, above the auto-approval threshold.</div>
+      <div class="notif-cta">Open in Ops Platform →</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Shortcuts</h3>
+    <div class="shortcuts">
+      <button class="act approve" onclick="goPage('queue')">Go to intake queue</button>
+      <button class="act ghost" onclick="goPage('properties')">View properties</button>
+      <button class="act ghost" onclick="goPage('integrations')">Check integrations</button>
+    </div>
+  </div>`;
+}
+
+/* ============== QUEUE ============== */
+function renderQueue(){
+  const all = filteredItems();
+  const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+  state.pageNum = Math.min(state.pageNum, totalPages);
+  const pageItems = all.slice((state.pageNum-1)*PAGE_SIZE, state.pageNum*PAGE_SIZE);
+  const sourceOptions = [...new Set(roleItems().map(i=>i.source))];
+  const firstIdx = all.length ? (state.pageNum-1)*PAGE_SIZE+1 : 0;
+  const lastIdx = Math.min(state.pageNum*PAGE_SIZE, all.length);
+
+  return `
+  <style>
+    .legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding:12px 16px;background:var(--panel-2);border-radius:var(--r-card);font-size:12px;color:var(--sub);}
+    .legend span.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+    .toolbar select{padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:#fff;font-size:13px;color:var(--ink);}
+    .toolbar .toggle{display:flex;align-items:center;gap:7px;color:var(--sub);font-size:13px;}
+    .toolbar .clear{border:none;background:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;}
+    .bulkbar{align-items:center;gap:12px;background:var(--accent-soft);border-radius:var(--r-card);padding:10px 16px;margin-bottom:14px;font-size:13.5px;display:none;}
+    .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);margin-bottom:10px;overflow:hidden;}
+    .card.status-stripe{border-left:4px solid var(--stripe,var(--line));}
+    .row{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;user-select:none;}
+    .row input[type=checkbox]{flex:none;width:16px;height:16px;accent-color:var(--accent);}
+    .mono{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent-dark);border-radius:9px;font-weight:700;font-size:11.5px;letter-spacing:.3px;}
+    .row .main{flex:1;min-width:0;}
+    .row .title{font-size:14.5px;font-weight:600;}
+    .row .sub{font-size:12px;color:var(--sub);margin-top:3px;}
+    .row .amount{font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
+    .pill{font-size:11px;font-weight:700;padding:4px 11px;white-space:nowrap;letter-spacing:.2px;border-radius:var(--r-pill);}
+    .pill.good{color:var(--good);background:var(--good-bg);} .pill.warn{color:var(--warn);background:var(--warn-bg);}
+    .pill.info{color:var(--info);background:var(--info-bg);} .pill.note{color:var(--note);background:var(--note-bg);} .pill.bad{color:var(--bad);background:var(--bad-bg);}
+    .disclose{border:1px solid var(--line);background:#fff;width:28px;height:28px;border-radius:50%;flex:none;font-size:15px;line-height:1;cursor:pointer;color:var(--sub);}
+    .disclose:hover{border-color:var(--accent);color:var(--accent);}
+    .detail{max-height:0;overflow:hidden;transition:max-height .2s ease;border-top:1px solid var(--line);}
+    .card.open .detail{max-height:620px;}
+    .detail-in{padding:18px;background:var(--panel-2);}
+    .detail-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;}
+    @media (max-width:720px){.detail-grid{grid-template-columns:1fr;}}
+    .block-title{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;}
+    table.lines{width:100%;border-collapse:collapse;font-size:13.5px;}
+    table.lines td{padding:6px 0;border-bottom:1px dashed var(--line);} table.lines td:last-child{text-align:right;font-variant-numeric:tabular-nums;}
+    .reasoning{font-size:13.5px;line-height:1.6;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--r-input);padding:12px 14px;}
+    .timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-top:14px;}
+    .timeline li{position:relative;padding:0 0 12px 16px;font-size:13px;}
+    .timeline li:last-child{padding-bottom:0;}
+    .timeline li::before{content:'';position:absolute;left:-5px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--accent);}
+    .timeline .t{display:block;color:var(--sub);font-size:11.5px;font-variant-numeric:tabular-nums;}
+    .timeline .l{display:block;margin-top:2px;}
+    .actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;}
+    button.act{border:1px solid var(--accent);background:#fff;padding:9px 16px;border-radius:var(--r-pill);font-size:13px;font-weight:600;cursor:pointer;color:var(--accent);}
+    button.act.approve{background:var(--accent);color:#fff;}
+    button.act.approve:hover{background:var(--accent-dark);border-color:var(--accent-dark);}
+    button.act.ghost{border-color:var(--line);color:var(--ink);}
+    button.act.ghost:hover{border-color:var(--accent);color:var(--accent);}
+    button.act.flag{border-color:var(--line);color:var(--ink);}
+    button.act.flag:hover{border-color:var(--bad);color:var(--bad);}
+    button.act:disabled{opacity:.6;cursor:default;}
+    .pager{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:18px;font-size:13.5px;color:var(--sub);}
+    .pager button{border:1px solid var(--line);background:#fff;padding:7px 16px;border-radius:var(--r-pill);cursor:pointer;color:var(--ink);}
+    .pager button:disabled{opacity:.4;cursor:default;}
+    .empty{text-align:center;color:var(--sub);padding:50px 0;font-size:13.5px;}
+  </style>
+
+  <div class="legend">
+    ${Object.entries(STATUS_LABELS).map(([k,v]) => `<span><span class="dot" style="background:var(--${k})"></span>${v}</span>`).join('')}
+  </div>
+
+  <div class="toolbar">
+    <select onchange="state.property=this.value;state.pageNum=1;renderContent()">
+      <option value="">All properties</option>
+      ${PROPERTIES.map(p=>`<option value="${p}" ${state.property===p?'selected':''}>${p}</option>`).join('')}
+    </select>
+    <select onchange="state.source=this.value;state.pageNum=1;renderContent()">
+      <option value="">All sources</option>
+      ${sourceOptions.map(s=>`<option value="${s}" ${state.source===s?'selected':''}>${s}</option>`).join('')}
+    </select>
+    <select onchange="state.status=this.value;state.pageNum=1;renderContent()">
+      <option value="">All statuses</option>
+      ${Object.entries(STATUS_LABELS).map(([k,v])=>`<option value="${k}" ${state.status===k?'selected':''}>${v}</option>`).join('')}
+    </select>
+    <select onchange="state.sort=this.value;renderContent()">
+      <option value="newest" ${state.sort==='newest'?'selected':''}>Newest first</option>
+      <option value="oldest" ${state.sort==='oldest'?'selected':''}>Oldest first</option>
+      <option value="amt-high" ${state.sort==='amt-high'?'selected':''}>Amount: high to low</option>
+      <option value="amt-low" ${state.sort==='amt-low'?'selected':''}>Amount: low to high</option>
+    </select>
+    <label class="toggle"><input type="checkbox" ${state.onlyApproval?'checked':''} onchange="state.onlyApproval=this.checked;state.pageNum=1;renderContent()"> Needs approval only</label>
+    <button class="clear" onclick="clearFilters()">Clear filters</button>
+  </div>
+
+  <div class="bulkbar" id="bulkbar" style="${state.selected.size?'display:flex;':''}">
+    <span>${state.selected.size} selected</span>
+    <button class="act approve" onclick="bulkApprove()">Approve selected</button>
+    <button class="act flag" onclick="state.selected.clear();renderContent()">Clear selection</button>
+  </div>
+
+  ${pageItems.length===0 ? '<div class="empty">No items match these filters.</div>' : pageItems.map(it => `
+    <div class="card status-stripe ${state.expanded===it.id?'open':''}" id="card-${it.id}" style="--stripe:var(--${it.status})">
+      <div class="row">
+        <input type="checkbox" onclick="event.stopPropagation(); toggleSelect(${it.id})" ${state.selected.has(it.id)?'checked':''}>
+        ${monoHtml(it)}
+        <div class="main" onclick="toggleExpand(${it.id})">
+          <div class="title">${it.title}</div>
+          <div class="sub">${it.source} · ${fmtDate(it.date)} · ${it.property}</div>
+        </div>
+        <div class="amount">${fmt(it.amount)}</div>
+        <div id="pill-${it.id}">${pillHtml(it)}</div>
+        <button class="disclose" onclick="toggleExpand(${it.id})" title="${state.expanded===it.id?'Hide details':'Show details'}">${state.expanded===it.id?'−':'+'}</button>
+      </div>
+      <div class="detail">
+        <div class="detail-in">
+          <div class="detail-grid">
+            <div><div class="block-title">Extracted / matched</div>
+              <table class="lines">${it.lines.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('')}</table>
+            </div>
+            <div><div class="block-title">Why it landed here</div><div class="reasoning">${it.reasoning}</div></div>
+          </div>
+          <div class="block-title" style="margin-top:16px;">Activity</div>
+          <ol class="timeline">${buildHistory(it).map(h=>`<li><span class="t">${h.when}</span><span class="l">${h.label}</span></li>`).join('')}</ol>
+          <div class="actions">
+            <button class="act approve" onclick="approveOne(${it.id})" ${it.status==='good'&&it.actionLog.length?'disabled':''}>${it.action}</button>
+            <button class="act flag" onclick="flagOne(${it.id})">Flag for review</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('')}
+
+  ${pageItems.length>0 ? `
+  <div class="pager">
+    <button ${state.pageNum<=1?'disabled':''} onclick="state.pageNum--;renderContent()">Previous</button>
+    <span>Showing ${firstIdx}–${lastIdx} of ${all.length}</span>
+    <button ${state.pageNum>=totalPages?'disabled':''} onclick="state.pageNum++;renderContent()">Next</button>
+  </div>` : ''}
+  `;
+}
+
+function toggleExpand(id){ state.expanded = state.expanded===id ? null : id; renderContent(); }
+function toggleSelect(id){ state.selected.has(id) ? state.selected.delete(id) : state.selected.add(id); renderContent(); }
+function approveOne(id){ const it = items.find(i=>i.id===id); it.status='good'; it.statusLabel='Approved'; it.actionLog.push({label:'Approved by Natali Jacob', when:'Just now'}); renderContent(); }
+function flagOne(id){ const it = items.find(i=>i.id===id); it.status='bad'; it.statusLabel='Flagged'; it.actionLog.push({label:'Flagged by Natali Jacob for review', when:'Just now'}); renderContent(); }
+function bulkApprove(){ state.selected.forEach(id => { const it = items.find(i=>i.id===id); it.status='good'; it.statusLabel='Approved'; it.actionLog.push({label:'Approved by Natali Jacob (bulk action)', when:'Just now'}); }); state.selected.clear(); renderContent(); }
+
+/* ============== PROPERTIES ============== */
+function renderProperties(){
+  const rows = PROPERTIES.map(p => {
+    const n = items.filter(i=>i.property===p).length;
+    const pend = items.filter(i=>i.property===p && i.status==='warn').length;
+    return `<tr><td>${p}</td><td>${n}</td><td>${pend}</td></tr>`;
+  }).join('');
+  return `
+  <style>.tbl{width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);border-collapse:separate;border-spacing:0;overflow:hidden;}
+  .tbl th,.tbl td{padding:12px 18px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--line);}
+  .tbl th{background:var(--panel-2);color:var(--sub);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;}
+  .tbl td{font-variant-numeric:tabular-nums;} .tbl td:first-child{font-variant-numeric:normal;}
+  .tbl tr:last-child td{border-bottom:none;}</style>
+  <table class="tbl"><tr><th>Property</th><th>Items this period</th><th>Pending approval</th></tr>${rows}</table>`;
+}
+
+/* ============== SIMPLE LISTS (Vendors / Leads) ============== */
+function renderSimpleList(sources, heading){
+  const rows = items.filter(i => sources.includes(i.source));
+  return `
+  <style>.tbl{width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);border-collapse:separate;border-spacing:0;overflow:hidden;}
+  .tbl th,.tbl td{padding:12px 18px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--line);}
+  .tbl th{background:var(--panel-2);color:var(--sub);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .pill{font-size:11px;font-weight:700;padding:4px 11px;letter-spacing:.2px;border-radius:999px;}
+  .pill.good{color:var(--good);background:var(--good-bg);} .pill.warn{color:var(--warn);background:var(--warn-bg);}
+  .pill.info{color:var(--info);background:var(--info-bg);} .pill.note{color:var(--note);background:var(--note-bg);} .pill.bad{color:var(--bad);background:var(--bad-bg);}</style>
+  <div style="font-size:13.5px;color:var(--sub);margin-bottom:14px;">${heading}</div>
+  <table class="tbl"><tr><th>Item</th><th>Source</th><th>Property</th><th>Amount</th><th>Status</th></tr>
+  ${rows.map(it=>`<tr><td>${it.title}</td><td>${it.source}</td><td>${it.property}</td><td style="font-variant-numeric:tabular-nums">${fmt(it.amount)}</td><td>${pillHtml(it)}</td></tr>`).join('')}
+  </table>`;
+}
+
+/* ============== INTEGRATIONS ============== */
+function renderIntegrations(){
+  return `
+  <style>.tbl{width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);border-collapse:separate;border-spacing:0;overflow:hidden;}
+  .tbl th,.tbl td{padding:13px 18px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--line);}
+  .tbl th{background:var(--panel-2);color:var(--sub);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .pill{font-size:11px;font-weight:700;padding:4px 11px;letter-spacing:.2px;border-radius:999px;}
+  .pill.good{color:var(--good);background:var(--good-bg);} .pill.warn{color:var(--warn);background:var(--warn-bg);}
+  .intro{font-size:13.5px;color:var(--sub);margin-bottom:14px;max-width:620px;}</style>
+  <div class="intro">Every connected system feeding the intake queue, how recently it synced, and what it processed today. A system flagged for re-authorization keeps its existing data but won't pull in anything new until reconnected.</div>
+  <table class="tbl"><tr><th>System</th><th>Category</th><th>Status</th><th>Last synced</th><th>Processed today</th></tr>
+  ${INTEGRATIONS.map(i=>`<tr><td>${i.name}</td><td>${i.category}</td><td><span class="pill ${i.status}">${i.statusLabel}</span></td><td>${i.lastSync}</td><td style="font-variant-numeric:tabular-nums">${i.today}</td></tr>`).join('')}
+  </table>`;
+}
+
+/* ============== PLACEHOLDER / SETTINGS ============== */
+function renderPlaceholder(title, text){
+  return `<div style="background:#fff;border:1px solid var(--line);border-radius:var(--r-card);border-left:4px solid var(--accent);padding:44px;text-align:left;color:var(--sub);font-size:13.5px;max-width:520px;">
+    <div style="font-weight:700;color:var(--ink);font-size:19px;margin-bottom:10px;">${title}</div>${text}</div>`;
+}
+function renderSettings(){
+  return `
+  <style>.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:22px;margin-bottom:18px;max-width:560px;}
+  .panel h3{margin:0 0 14px;font-size:16px;font-weight:700;}
+  .srow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .srow:last-child{border-bottom:none;}</style>
+  <div class="panel"><h3>Approval thresholds</h3>
+    <div class="srow"><span>Auto-approve under</span><span style="font-variant-numeric:tabular-nums">$75</span></div>
+    <div class="srow"><span>New vendor payables</span><span>Always require approval</span></div>
+    <div class="srow"><span>Unmatched charges</span><span>Flag after 3 days</span></div>
+  </div>
+  <div class="panel"><h3>Notifications</h3>
+    <div class="srow"><span>Email me when something needs approval</span><span>On</span></div>
+    <div class="srow"><span>Daily summary</span><span>8:00 AM</span></div>
+    <div class="srow"><span>Flag alerts</span><span>Immediate</span></div>
+  </div>`;
+}
+</script>
+
+</body>
+</html>
